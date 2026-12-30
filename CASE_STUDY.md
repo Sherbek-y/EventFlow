@@ -212,6 +212,40 @@ const chartData = useMemo(() => {
 
 **Result:** Clear separation between the data layer and the presentation layer.
 
+### Additional Code Highlights
+
+#### Performance Optimization Example
+```javascript
+// Before: Recalculates on every render
+const Dashboard = ({ sessions, filters }) => {
+  const analytics = calculateAnalytics(sessions, filters);
+  return <MetricsDisplay data="{analytics}"/>;
+};
+
+// After: Only recalculates when dependencies change
+const Dashboard = ({ sessions, filters }) => {
+  const analytics = useMemo(
+    () => calculateAnalytics(sessions, filters),
+    [sessions, filters]
+  );
+  return <MetricsDisplay data="{analytics}"/>;
+};
+```
+
+#### Accessibility Implementation Example
+```jsx
+// Accessible button with multiple interaction methods
+<button
+  onClick={handleViewChange}
+  onKeyDown={handleKeyDown}
+  aria-label={`Switch to ${view === 'dashboard' ? 'list' : 'dashboard'} view`}
+  aria-pressed={view === 'dashboard'}
+  className="view-toggle"
+>
+  {view === 'dashboard' ? 'List View' : 'Dashboard View'}
+</button>
+```
+
 ---
 
 ## 4. Testing Strategy & Results
@@ -236,3 +270,44 @@ const chartData = useMemo(() => {
 - **Accessibility:** 100/100 (Lighthouse)
 - **Best Practices:** 100/100 (Lighthouse)
 - **Time to Interactive:** 1.8 seconds
+
+---
+
+## 5. Lessons Learned & Future Improvements
+
+### Technical Insights
+- **Premature optimization is real:** Trying to optimize everything upfront is less effective than profiling first and targeting actual bottlenecks.
+- **Accessibility first:** Retrofitting accessibility is harder than building it in from the start.
+- **Documentation pays off:** Time invested in planning documents (`PLAN.md`, `COMPONENTS.md`) saved significant development effort later.
+
+### Soft Skills Developed
+- **Problem decomposition:** Breaking complex features into manageable parts.
+- **Debugging methodology:** Using a systematic approach to isolate and fix issues.
+- **Communication:** Framing technical choices in terms of business and user impact.
+
+### What I Would Do Differently
+- **Start with TypeScript:** Type safety would have prevented several runtime bugs.
+- **Earlier testing:** Applying test-driven practices sooner would have caught edge cases earlier.
+- **Component library:** Using a library like Material-UI or Ant Design for UI consistency where appropriate.
+
+---
+
+## 6. Future Roadmap
+
+### Short-Term (1-2 Months)
+- Add user authentication using Azure AD
+- Implement data export functionality (CSV/PDF)
+- Add more visualization types (pie charts, heatmaps)
+- Create a dark mode theme
+
+### Medium-Term (3-6 Months)
+- Build a REST API backend using Node.js/Express
+- Implement real-time updates using WebSockets
+- Add a database layer using PostgreSQL
+- Build an admin dashboard for event organizers
+
+### Long-Term (6+ Months)
+- Mobile app with React Native
+- Machine learning for attendance forecasting
+- Multi-tenant architecture for multiple organizations
+- Integrations with popular event platforms (Eventbrite, Meetup)
