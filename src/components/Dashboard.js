@@ -3,7 +3,12 @@ import MetricsDisplay from './MetricsDisplay';
 import AttendanceChart from './AttendanceChart';
 
 const Dashboard = ({ sessions = [] }) => {
+  console.log('%cDashboard Component Rendered', 'color: blue; font-weight: bold;');
+
   const safeSessions = Array.isArray(sessions) ? sessions : [];
+
+  console.log('Calculating dashboard analytics...');
+  const analyticsStartTime = performance.now();
 
   const totalAttendance = safeSessions.reduce((sum, session) => {
     const count = Array.isArray(session.attendees)
@@ -29,6 +34,12 @@ const Dashboard = ({ sessions = [] }) => {
       fullTitle: title,
     };
   });
+
+  const analyticsEndTime = performance.now();
+  const analyticsDuration = analyticsEndTime - analyticsStartTime;
+  console.log(
+    `-> Dashboard analytics calculation took: ${analyticsDuration.toFixed(2)} ms`
+  );
 
   return (
     <div className="dashboard">

@@ -5,6 +5,7 @@ import SessionList from './components/SessionList';
 import Dashboard from './components/Dashboard';
 
 function App() {
+  console.log('%cApp Component Rendered', 'color: green; font-weight: bold;');
  const [sessions, setSessions] = useState(mockData.sessions);
   const [view, setView] = useState('list'); // 'list' or 'dashboard'
   const [filters, setFilters] = useState({
@@ -23,15 +24,23 @@ function App() {
     }));
   };
 
-  const filteredSessions = sessions.filter(session => {
-    const searchTermMatch = session.title
-      .toLowerCase()
-      .includes(filters.searchTerm.toLowerCase());
-    
-    const speakerMatch = filters.speaker === 'all' || session.speaker === filters.speaker;
+  console.log('Filtering sessions...');
 
-    return searchTermMatch && speakerMatch;
-  });
+// Start timing
+const filterStartTime = performance.now();
+
+const filteredSessions = sessions.filter(session => {
+  const searchTermMatch = session.title
+    .toLowerCase()
+    .includes(filters.searchTerm.toLowerCase());
+  const speakerMatch = filters.speaker === 'all' || session.speaker === filters.speaker;
+  return searchTermMatch && speakerMatch;
+});
+
+// End timing and calculate duration
+const filterEndTime = performance.now();
+const filterDuration = filterEndTime - filterStartTime;
+console.log(`-> Session filtering took: ${filterDuration.toFixed(2)} ms`);
 
 
 useEffect(() => {
@@ -40,7 +49,7 @@ useEffect(() => {
   } else {
     setAnnouncement('No sessions found for the current filters.');
   }
-}, [filteredSessions]);
+}, [sessions, filters.searchTerm, filters.speaker, filteredSessions.length]);
 
   return (
     <div className="App">
@@ -48,7 +57,7 @@ useEffect(() => {
       {announcement}
     </div>
       <header className="app-header">
-        <h1>EventFlow Analytics</h1>
+        <h1>EventFlow Analytics - Live!</h1>
         <nav className="view-toggle" aria-label="Main navigation">
   <button
     onClick={() => setView('list')}
