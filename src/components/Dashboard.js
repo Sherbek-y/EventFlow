@@ -1,51 +1,49 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import MetricsDisplay from './MetricsDisplay';
 import AttendanceChart from './AttendanceChart';
+import './Dashboard.css';
 
-const Dashboard = ({ sessions = [] }) => {
-  console.log('%cDashboard Component Rendered', 'color: blue; font-weight: bold;');
+const Dashboard = ({ sessions = [] }) => { // sessions kelmasa bo'sh massiv oladi
+  useEffect(() => {
+    console.log('Dashboard component has mounted. Starting timer.');
+    const intervalId = setInterval(() => {
+      console.log('Dashboard is active...');
+    }, 3000);
 
-  const safeSessions = Array.isArray(sessions) ? sessions : [];
+    return () => {
+      console.log('Cleaning up the dashboard interval.');
+      clearInterval(intervalId);
+    };
+  }, []);
 
-  console.log('Calculating dashboard analytics...');
-  const analyticsStartTime = performance.now();
-
-  const totalAttendance = safeSessions.reduce((sum, session) => {
-    const count = Array.isArray(session.attendees)
+  const getAttendanceCount = (session) =>
+    Array.isArray(session?.attendees)
       ? session.attendees.length
-      : (session.currentAttendees ?? 0);
-    return sum + count;
-  }, 0);
+      : (session?.currentAttendees ?? 0);
 
-  const averageAttendance =
-    safeSessions.length > 0
-      ? Math.round((totalAttendance / safeSessions.length) * 10) / 10
-      : 0;
+  // 1-TUZATISH: attendees massiv bo'lsa length, bo'lmasa currentAttendees olinadi
+  const totalAttendance = sessions.reduce(
+    (sum, session) => sum + getAttendanceCount(session), 
+    0
+  );
+  
+  const averageAttendance = sessions.length > 0 ? totalAttendance / sessions.length : 0;
 
-  const chartData = safeSessions.map((session) => {
-    const count = Array.isArray(session.attendees)
-      ? session.attendees.length
-      : (session.currentAttendees ?? 0);
-    const title = session.title || '';
-
+  // 2-TUZATISH: chartData ichida ham xuddi shu himoya + tooltip uchun fullTitle qo'shildi
+  const chartData = sessions.map(session => {
+    const title = session?.title || 'Nomsiz';
     return {
-      name: title.length > 20 ? `${title.substring(0, 20)}...` : title,
-      attendance: count,
+      name: title.length > 15 ? title.substring(0, 15) + '...' : title,
       fullTitle: title,
+      attendance: getAttendanceCount(session),
     };
   });
 
-  const analyticsEndTime = performance.now();
-  const analyticsDuration = analyticsEndTime - analyticsStartTime;
-  console.log(
-    `-> Dashboard analytics calculation took: ${analyticsDuration.toFixed(2)} ms`
-  );
-
   return (
     <div className="dashboard">
-      <h2 className="dashboard-title">EventFlow Analytics Dashboard</h2>
+      <h2 className="dashboard-title">Analytics Dashboard</h2>
       <MetricsDisplay
-        totalSessions={safeSessions.length}
+        totalSessions={sessions.length}
         totalAttendance={totalAttendance}
         averageAttendance={averageAttendance}
       />
