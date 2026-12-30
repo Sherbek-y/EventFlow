@@ -3,7 +3,8 @@ import MetricsDisplay from './MetricsDisplay';
 import AttendanceChart from './AttendanceChart';
 import './Dashboard.css';
 
-const Dashboard = ({ sessions = [] }) => { // sessions kelmasa bo'sh massiv oladi
+const Dashboard = ({ sessions = [] }) => {
+  console.log('%cDashboard Component Rendered', 'color: blue; font-weight: bold;');
   useEffect(() => {
     console.log('Dashboard component has mounted. Starting timer.');
     const intervalId = setInterval(() => {
@@ -21,7 +22,9 @@ const Dashboard = ({ sessions = [] }) => { // sessions kelmasa bo'sh massiv olad
       ? session.attendees.length
       : (session?.currentAttendees ?? 0);
 
-  // 1-TUZATISH: attendees massiv bo'lsa length, bo'lmasa currentAttendees olinadi
+  console.log('Calculating dashboard analytics...');
+  const analyticsStartTime = performance.now();
+
   const totalAttendance = sessions.reduce(
     (sum, session) => sum + getAttendanceCount(session), 
     0
@@ -29,7 +32,6 @@ const Dashboard = ({ sessions = [] }) => { // sessions kelmasa bo'sh massiv olad
   
   const averageAttendance = sessions.length > 0 ? totalAttendance / sessions.length : 0;
 
-  // 2-TUZATISH: chartData ichida ham xuddi shu himoya + tooltip uchun fullTitle qo'shildi
   const chartData = sessions.map(session => {
     const title = session?.title || 'Nomsiz';
     return {
@@ -38,6 +40,8 @@ const Dashboard = ({ sessions = [] }) => { // sessions kelmasa bo'sh massiv olad
       attendance: getAttendanceCount(session),
     };
   });
+  const analyticsEndTime = performance.now();
+  console.log(`-> Dashboard analytics calculation took: ${(analyticsEndTime - analyticsStartTime).toFixed(2)} ms`);
 
   return (
     <div className="dashboard">
