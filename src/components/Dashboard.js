@@ -4,24 +4,17 @@ import AttendanceChart from './AttendanceChart';
 import './Dashboard.css';
 
 const Dashboard = ({ sessions = [] }) => {
-  console.log('%cDashboard Component Rendered', 'color: blue; font-weight: bold;');
-
   useEffect(() => {
-    console.log('Dashboard component has mounted. Starting timer.');
     const intervalId = setInterval(() => {
-      console.log('Dashboard is active...');
+      // Faol holatni kuzatish
     }, 3000);
 
     return () => {
-      console.log('Cleaning up the dashboard interval.');
       clearInterval(intervalId);
     };
   }, []);
 
   const analytics = useMemo(() => {
-    console.log('Calculating dashboard analytics...');
-    const analyticsStartTime = performance.now();
-
     const getAttendanceCount = (session) =>
       Array.isArray(session?.attendees)
         ? session.attendees.length
@@ -42,11 +35,6 @@ const Dashboard = ({ sessions = [] }) => {
         attendance: getAttendanceCount(session),
       };
     });
-
-    const analyticsEndTime = performance.now();
-    console.log(
-      `-> Dashboard analytics calculation took: ${(analyticsEndTime - analyticsStartTime).toFixed(2)} ms`
-    );
 
     return { totalAttendance, averageAttendance, chartData };
   }, [sessions]);
