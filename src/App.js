@@ -5,8 +5,7 @@ import SessionList from './components/SessionList';
 import Dashboard from './components/Dashboard';
 
 function App() {
-  console.log('%cApp Component Rendered', 'color: green; font-weight: bold;');
- const [sessions, setSessions] = useState(mockData.sessions);
+  const [sessions, setSessions] = useState(mockData.sessions);
   const [view, setView] = useState('list'); // 'list' or 'dashboard'
   const [filters, setFilters] = useState({
     searchTerm: '',
@@ -25,10 +24,7 @@ function App() {
   };
 
 const filteredSessions = useMemo(() => {
-  console.log('Filtering sessions...');
-  const filterStartTime = performance.now();
-
-  const result = sessions.filter((session) => {
+  return sessions.filter((session) => {
     const searchTermMatch = (session?.title || '')
       .toLowerCase()
       .includes((filters?.searchTerm || '').toLowerCase());
@@ -38,13 +34,6 @@ const filteredSessions = useMemo(() => {
       session.speaker === filters.speaker;
     return searchTermMatch && speakerMatch;
   });
-
-  const filterEndTime = performance.now();
-  console.log(
-    `-> Session filtering took: ${(filterEndTime - filterStartTime).toFixed(2)} ms`
-  );
-
-  return result;
 }, [sessions, filters]);
 
 useEffect(() => {
