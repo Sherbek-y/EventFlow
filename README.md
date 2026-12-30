@@ -4,45 +4,43 @@ A real-time analytics dashboard for event organizers, built with React. This app
 
 ---
 
-## 🚀 Live Demo
+## Demo
 
-### ✨ [View Live Application](YOUR_AZURE_DEPLOYMENT_URL_HERE) ✨
+![EventFlow Demo](assets/eventflow-demo.gif)
 
-*Dashboard showing real-time session analytics and attendance metrics.*
-
-> **Note:** Add `assets/eventflow-demo.gif` and screenshot files under `assets/` once captured, then re-enable the image embeds below so GitHub does not show broken image icons.
+*Interactive walkthrough showing dashboard metrics, view switching, and live filtering at `http://localhost:3000`.*
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 <details>
 <summary>Click to view application screenshots</summary>
 
 ### Dashboard View
-- `assets/dashboard-view.png` — Analytics dashboard with key metrics and visualizations
+![Dashboard View](assets/dashboard-view.png)
 
 ### List View
-- `assets/list-view.png` — Searchable session list with filtering capabilities
+![List View](assets/list-view.png)
 
 ### Mobile Responsive
-- `assets/mobile-view.png` — Responsive layout for mobile devices
+![Mobile Responsive](assets/mobile-view.png)
 
 </details>
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-- **📊 Interactive Dashboard:** Dynamic dashboard view with real-time metrics including total attendance, popular sessions, and speaker analytics.
-- **📈 Data Visualization:** Uses `recharts` to render session popularity bar charts, attendance trend lines, and speaker performance metrics.
-- **🔍 Smart Filtering:** Search by session title or speaker, filter by attendance thresholds, and announce updates with live regions.
-- **⚡ Performance Optimized:** Memoized derived lists/metrics with `useMemo`, removed production diagnostic logs, and cleaned up `useEffect` listeners/timers.
-- **♿ Accessible UI:** Keyboard navigation, ARIA attributes, and high-contrast support.
+- **Interactive Dashboard:** Dynamic dashboard view with real-time metrics including total attendance, popular sessions, and speaker analytics.
+- **Data Visualization:** Uses `recharts` to render session popularity bar charts, attendance trend lines, and speaker performance metrics.
+- **Smart Filtering:** Search by session title or speaker, filter by attendance thresholds, and announce updates with live regions.
+- **Performance Optimized:** Memoized derived lists/metrics with `useMemo`, removed production diagnostic logs, and cleaned up `useEffect` listeners/timers.
+- **Accessible UI:** Keyboard navigation, ARIA attributes, and high-contrast support.
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 ### Frontend
 - **React 18** — Component-based UI library
@@ -55,11 +53,10 @@ A real-time analytics dashboard for event organizers, built with React. This app
 - **Create React App** — Build toolchain
 - **VS Code** & **Chrome DevTools** — Development and performance profiling
 - **Git / GitHub** — Version control and branching workflow
-- **Azure Static Web Apps / GitHub Actions / Application Insights** — Hosting, CI/CD, and telemetry
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 - Node.js (v14 or higher)
@@ -70,8 +67,8 @@ A real-time analytics dashboard for event organizers, built with React. This app
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/YOUR-USERNAME/eventflow-dashboard.git](https://github.com/YOUR-USERNAME/eventflow-dashboard.git)
-   cd eventflow-dashboard
+   git clone [https://github.com/Sherbek-y/EventFlow.git](https://github.com/Sherbek-y/EventFlow.git)
+   cd EventFlow
    ```
 
 2. **Install dependencies:**
@@ -93,14 +90,18 @@ A real-time analytics dashboard for event organizers, built with React. This app
 | `npm start` | Start the development server |
 | `npm test` | Run the test suite |
 | `npm run build` | Build the production bundle |
-| `npm run deploy` | Deploy to Azure (requires configuration) |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 eventflow-dashboard/
+├── assets/
+│   ├── dashboard-view.png
+│   ├── list-view.png
+│   ├── mobile-view.png
+│   └── eventflow-demo.gif
 ├── public/
 │   └── index.html
 ├── src/
@@ -123,7 +124,7 @@ eventflow-dashboard/
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 - **Performance Report** (`PERFORMANCE.md`) — Profiling baselines, `useMemo` refactoring, and cleanup notes
 - **Technical Case Study** (`CASE_STUDY.md`) — Architecture decisions and lessons learned
@@ -132,28 +133,28 @@ eventflow-dashboard/
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome. Please open an issue to discuss major changes before submitting a pull request.
 
 ---
 
-## 📄 License
+## License
 
 This project is licensed under the MIT License. See the `LICENSE` file for details.
 
 ---
 
-## 👤 Author
+## Author
 
 **Sherbek Yo'ldashev**
 
 - GitHub: `https://github.com/Sherbek-y`
-- LinkedIn: `www.linkedin.com/in/sherbek-yoldashev`
+- LinkedIn: `https://www.linkedin.com/in/sherbek-yoldashev`
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 - Microsoft Learn for the JavaScript Professional Certificate curriculum
 - Instructors, mentors, and the open-source community
