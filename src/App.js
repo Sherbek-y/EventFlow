@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import './App.css';
 import { mockData, speakers } from './mockData';
 import SessionList from './components/SessionList';
@@ -24,24 +24,28 @@ function App() {
     }));
   };
 
+const filteredSessions = useMemo(() => {
   console.log('Filtering sessions...');
+  const filterStartTime = performance.now();
 
-// Start timing
-const filterStartTime = performance.now();
+  const result = sessions.filter((session) => {
+    const searchTermMatch = (session?.title || '')
+      .toLowerCase()
+      .includes((filters?.searchTerm || '').toLowerCase());
+    const speakerMatch =
+      !filters?.speaker ||
+      filters.speaker === 'all' ||
+      session.speaker === filters.speaker;
+    return searchTermMatch && speakerMatch;
+  });
 
-const filteredSessions = sessions.filter(session => {
-  const searchTermMatch = session.title
-    .toLowerCase()
-    .includes(filters.searchTerm.toLowerCase());
-  const speakerMatch = filters.speaker === 'all' || session.speaker === filters.speaker;
-  return searchTermMatch && speakerMatch;
-});
+  const filterEndTime = performance.now();
+  console.log(
+    `-> Session filtering took: ${(filterEndTime - filterStartTime).toFixed(2)} ms`
+  );
 
-// End timing and calculate duration
-const filterEndTime = performance.now();
-const filterDuration = filterEndTime - filterStartTime;
-console.log(`-> Session filtering took: ${filterDuration.toFixed(2)} ms`);
-
+  return result;
+}, [sessions, filters]);
 
 useEffect(() => {
   if (filteredSessions.length > 0) {
