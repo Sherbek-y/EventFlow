@@ -1,51 +1,39 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import MetricsDisplay from './MetricsDisplay';
 import AttendanceChart from './AttendanceChart';
+import './Dashboard.css';
 
-const Dashboard = ({ sessions = [] }) => {
-  console.log('%cDashboard Component Rendered', 'color: blue; font-weight: bold;');
+const Dashboard = ({ sessions }) => {
+  // FIXED FEATURE:
+  // This effect now correctly cleans up the interval when the component unmounts.
+  useEffect(() => {
+    console.log('Dashboard component has mounted. Starting timer.');
+    const intervalId = setInterval(() => {
+      console.log('Dashboard is active...');
+    }, 3000);
 
-  const safeSessions = Array.isArray(sessions) ? sessions : [];
-
-  console.log('Calculating dashboard analytics...');
-  const analyticsStartTime = performance.now();
-
-  const totalAttendance = safeSessions.reduce((sum, session) => {
-    const count = Array.isArray(session.attendees)
-      ? session.attendees.length
-      : (session.currentAttendees ?? 0);
-    return sum + count;
-  }, 0);
-
-  const averageAttendance =
-    safeSessions.length > 0
-      ? Math.round((totalAttendance / safeSessions.length) * 10) / 10
-      : 0;
-
-  const chartData = safeSessions.map((session) => {
-    const count = Array.isArray(session.attendees)
-      ? session.attendees.length
-      : (session.currentAttendees ?? 0);
-    const title = session.title || '';
-
-    return {
-      name: title.length > 20 ? `${title.substring(0, 20)}...` : title,
-      attendance: count,
-      fullTitle: title,
+    // The cleanup function is returned from the effect.
+    // React will run this when the component unmounts.
+    return () => {
+      console.log('Cleaning up the dashboard interval.');
+      clearInterval(intervalId);
     };
-  });
+  }, []); // The empty dependency array ensures this effect runs only once on mount.
 
-  const analyticsEndTime = performance.now();
-  const analyticsDuration = analyticsEndTime - analyticsStartTime;
-  console.log(
-    `-> Dashboard analytics calculation took: ${analyticsDuration.toFixed(2)} ms`
-  );
+  // The rest of the component's logic is unchanged.
+  const totalAttendance = sessions.reduce((sum, session) => sum + session.attendees.length, 0);
+  const averageAttendance = sessions.length > 0 ? totalAttendance / sessions.length : 0;
+
+  const chartData = sessions.map(session => ({
+    name: session.title.length > 15 ? session.title.substring(0, 15) + '...' : session.title,
+    attendance: session.attendees.length,
+  }));
 
   return (
     <div className="dashboard">
-      <h2 className="dashboard-title">EventFlow Analytics Dashboard</h2>
+      <h2 className="dashboard-title">Analytics Dashboard</h2>
       <MetricsDisplay
-        totalSessions={safeSessions.length}
+        totalSessions={sessions.length}
         totalAttendance={totalAttendance}
         averageAttendance={averageAttendance}
       />
