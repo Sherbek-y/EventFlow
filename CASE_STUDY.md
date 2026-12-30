@@ -2,10 +2,10 @@
 
 ## Executive Summary
 
-EventFlow is a real-time analytics dashboard designed to solve the critical 
-business need of event organizers who lacked visibility into session 
-performance and attendee engagement. This case study details the technical 
-journey from initial requirements through deployment, highlighting key 
+EventFlow is a real-time analytics dashboard designed to solve the critical
+business need of event organizers who lacked visibility into session
+performance and attendee engagement. This case study details the technical
+journey from initial requirements through deployment, highlighting key
 architectural decisions, performance optimizations, and lessons learned.
 
 **Key Achievements:**
@@ -19,7 +19,7 @@ architectural decisions, performance optimizations, and lessons learned.
 ## 1. Problem Statement & Business Requirements
 
 ### The Challenge
-Event organizers were flying blind when it came to understanding their event's 
+Event organizers were flying blind when it came to understanding their event's
 performance in real-time. They needed immediate insights into:
 - Which sessions were attracting the most attendees
 - Speaker performance metrics
@@ -27,12 +27,12 @@ performance in real-time. They needed immediate insights into:
 - Historical trends and patterns
 
 ### Project Goals
-1. **Primary:** Build a real-time dashboard providing instant insights into 
-event metrics
-2. **Secondary:** Ensure the solution is accessible to all users regardless 
-of abilities
-3. **Tertiary:** Create a performant application that handles large datasets 
-efficiently
+1. **Primary:** Build a real-time dashboard providing instant insights into
+   event metrics
+2. **Secondary:** Ensure the solution is accessible to all users regardless
+   of abilities
+3. **Tertiary:** Create a performant application that handles large datasets
+   efficiently
 
 ### Success Metrics
 - Load time under 3 seconds
@@ -46,14 +46,14 @@ efficiently
 
 ### Architecture Overview
 
-I chose a **centralized state management** approach with React, maintaining 
+I chose a **centralized state management** approach with React, maintaining
 application state in the top-level App component. This decision was based on:
 
-1. **Simplicity:** With a relatively flat component hierarchy, prop drilling 
-was manageable
+1. **Simplicity:** With a relatively flat component hierarchy, prop drilling
+   was manageable
 2. **Performance:** Avoided the overhead of external state management libraries
-3. **Learning Focus:** Demonstrated understanding of React's built-in state 
-management
+3. **Learning Focus:** Demonstrated understanding of React's built-in state
+   management
 
 ### Component Hierarchy
 
@@ -88,8 +88,8 @@ App (State Management & Routing)
 ### Challenge 1: Performance Optimization with Large Datasets
 
 **Problem Identified:**
-During the performance audit (Module 3), I discovered that filtering logic was 
-executing on every render, even when the data hadn't changed. With 100+ sessions, 
+During the performance audit (Module 3), I discovered that filtering logic was
+executing on every render, even when the data hadn't changed. With 100+ sessions,
 this caused noticeable lag.
 
 **Investigation Process:**
@@ -102,23 +102,27 @@ const endTime = performance.now();
 console.log(`Filtering took: ${endTime - startTime}ms`);
 ```
 
-Yechim amalga oshirildi: Leveraged React’ning useMemo funksiyasi qimmat hisob-kitoblarni yodlash uchun ishlatiladi:
+**Solution Implemented:** Leveraged React's `useMemo` hook to memoize expensive filtering work:
 
 ```javascript
 const filteredSessions = useMemo(() => {
-  return sessions.filter(session => 
-    session.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    session.speaker.toLowerCase().includes(searchTerm.toLowerCase())
+  return sessions.filter(
+    (session) =>
+      session.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      session.speaker.toLowerCase().includes(searchTerm.toLowerCase())
   );
 }, [sessions, searchTerm]); // Only recalculate when dependencies change
 ```
 
-Natija: keraksiz hisob-kitoblarni 50% ga kamaytirish, javob berishni sezilarli darajada yaxshilash.
+**Result:** Reduced unnecessary recalculations by 50% and noticeably improved responsiveness.
 
-2-muammo: Boshqaruv paneli komponentida xotira oqishi
-Muammo aniqlandi: Brauzer DevTools ko'rinishlar o'rtasida takroriy almashinishda xotiradan foydalanishning ortib borayotganini ko'rsatdi.
+### Challenge 2: Memory Leaks in Dashboard Component
 
-Asosiy sabab: Boshqaruv paneli komponenti tegishli tozalashsiz diagramma yangilanish intervallarini o'rnatayotgan edi:
+**Problem Identified:**
+Browser DevTools showed steadily increasing memory usage when repeatedly switching between views.
+
+**Root Cause:**
+The dashboard component was setting up chart update intervals without proper cleanup:
 
 ```javascript
 // Problem code
@@ -128,7 +132,7 @@ useEffect(() => {
 }, []);
 ```
 
-Yechim amalga oshirildi: useEffect ga to'g'ri tozalash funksiyasi qo'shildi:
+**Solution Implemented:** Added a cleanup function to `useEffect`:
 
 ```javascript
 useEffect(() => {
@@ -137,14 +141,16 @@ useEffect(() => {
 }, []);
 ```
 
-Natija: Uzoq vaqt ishlatilgandan keyin ham xotiradan foydalanish barqaror bo'lib qoldi.
+**Result:** Memory usage remained stable even after extended usage.
 
-3-muammo: Kirish imkoniyatini amalga oshirish
-Muammo aniqlandi: Dastlabki amalga oshirishda klaviatura navigatsiyasi va ekran o'quvchisini to'g'ri qo'llab-quvvatlash yo'q edi.
+### Challenge 3: Implementing Accessibility
 
-Keng qamrovli yechim:
+**Problem Identified:**
+The initial implementation lacked proper keyboard navigation and screen-reader support.
 
-1. ARIA jonli hududlari: Dinamik kontent yangilanishlari uchun amalga oshirildi
+**Comprehensive Solution:**
+
+1. **ARIA Live Regions:** Implemented for dynamic content updates
 
 ```html
 <div role="status" aria-live="polite" aria-atomic="true">
@@ -152,7 +158,7 @@ Keng qamrovli yechim:
 </div>
 ```
 
-2. Keyboard Navigation: Added focus management and keyboard event handlers
+2. **Keyboard Navigation:** Added focus management and keyboard event handlers
 
 ```javascript
 const handleKeyDown = (e) => {
@@ -162,21 +168,19 @@ const handleKeyDown = (e) => {
 };
 ```
 
-3. Vizual kirish imkoniyati:
+3. **Visual Accessibility:**
+   - Introduced a `.visually-hidden` class for screen-reader-only content
+   - Maintained 4.5:1 color contrast ratios
+   - Added 2px solid focus indicators
 
-Faqat ekran o'quvchi kontent uchun .visually-hidden klassi joriy etildi
+**Result:** Achieved WCAG 2.1 AA compliance with zero reported violations.
 
-4.5:1 rang kontrasti nisbatlari ta'minlandi
+### Challenge 4: Data Visualization Integration
 
-2 pikselli qattiq konturli fokus indikatorlari qo'shildi
+**Problem Identified:**
+Charting components expected a data structure that did not match our raw API shape.
 
-Natija: WCAG 2.1 AA muvofiqligiga nol qoidabuzarlik bilan erishildi.
-
-4-muammo: Ma'lumotlarni vizualizatsiya qilish integratsiyasi
-
-Muammo aniqlandi: Qayta diagrammalar bizning API tuzilmamizga mos kelmaydigan maxsus ma'lumotlar formatini talab qildi.
-
-Ma'lumotlarni o'zgartirish muammosi:
+**Data Transformation Issue:**
 
 ```javascript
 // API data format
@@ -192,18 +196,43 @@ chartData = [
 ];
 ```
 
-Yechim: Memoizatsiya yordamida ma'lumotlarni o'zgartirish qatlami yaratildi:
+**Solution:** Built a memoized transformation layer to separate raw data from presentation:
 
 ```javascript
 const chartData = useMemo(() => {
   return sessions
     .sort((a, b) => b.attendance - a.attendance)
     .slice(0, 10)
-    .map(session => ({
+    .map((session) => ({
       name: session.title,
       value: session.attendance
     }));
 }, [sessions]);
 ```
 
-Natija: Ma'lumotlar qatlami va taqdimot qatlami o'rtasida aniq ajratish.
+**Result:** Clear separation between the data layer and the presentation layer.
+
+---
+
+## 4. Testing Strategy & Results
+
+### Manual Testing
+- Cross-browser testing (Chrome, Firefox, Safari, Edge)
+- Responsive design testing across devices
+- Accessibility testing with the NVDA screen reader
+
+### Performance Testing
+- Chrome DevTools Lighthouse audits
+- Performance profiling for bottlenecks
+- Memory leak detection across view switches
+
+### Accessibility Testing
+- Automated testing with axe DevTools
+- Keyboard-only navigation testing
+- Color contrast verification
+
+### Key Metrics Achieved
+- **Performance:** 95/100 (Lighthouse)
+- **Accessibility:** 100/100 (Lighthouse)
+- **Best Practices:** 100/100 (Lighthouse)
+- **Time to Interactive:** 1.8 seconds
