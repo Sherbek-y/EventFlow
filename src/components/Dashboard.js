@@ -3,31 +3,41 @@ import MetricsDisplay from './MetricsDisplay';
 import AttendanceChart from './AttendanceChart';
 import './Dashboard.css';
 
-const Dashboard = ({ sessions }) => {
-  // FIXED FEATURE:
-  // This effect now correctly cleans up the interval when the component unmounts.
+const Dashboard = ({ sessions = [] }) => { // sessions kelmasa bo'sh massiv oladi
   useEffect(() => {
     console.log('Dashboard component has mounted. Starting timer.');
     const intervalId = setInterval(() => {
       console.log('Dashboard is active...');
     }, 3000);
 
-    // The cleanup function is returned from the effect.
-    // React will run this when the component unmounts.
     return () => {
       console.log('Cleaning up the dashboard interval.');
       clearInterval(intervalId);
     };
-  }, []); // The empty dependency array ensures this effect runs only once on mount.
+  }, []);
 
-  // The rest of the component's logic is unchanged.
-  const totalAttendance = sessions.reduce((sum, session) => sum + session.attendees.length, 0);
+  const getAttendanceCount = (session) =>
+    Array.isArray(session?.attendees)
+      ? session.attendees.length
+      : (session?.currentAttendees ?? 0);
+
+  // 1-TUZATISH: attendees massiv bo'lsa length, bo'lmasa currentAttendees olinadi
+  const totalAttendance = sessions.reduce(
+    (sum, session) => sum + getAttendanceCount(session), 
+    0
+  );
+  
   const averageAttendance = sessions.length > 0 ? totalAttendance / sessions.length : 0;
 
-  const chartData = sessions.map(session => ({
-    name: session.title.length > 15 ? session.title.substring(0, 15) + '...' : session.title,
-    attendance: session.attendees.length,
-  }));
+  // 2-TUZATISH: chartData ichida ham xuddi shu himoya + tooltip uchun fullTitle qo'shildi
+  const chartData = sessions.map(session => {
+    const title = session?.title || 'Nomsiz';
+    return {
+      name: title.length > 15 ? title.substring(0, 15) + '...' : title,
+      fullTitle: title,
+      attendance: getAttendanceCount(session),
+    };
+  });
 
   return (
     <div className="dashboard">
