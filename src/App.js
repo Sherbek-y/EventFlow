@@ -1,12 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import './App.css';
 import { mockData, speakers } from './mockData';
 import SessionList from './components/SessionList';
 import Dashboard from './components/Dashboard';
 
 function App() {
-  console.log('%cApp Component Rendered', 'color: green; font-weight: bold;');
- const [sessions, setSessions] = useState(mockData.sessions);
+  const [sessions, setSessions] = useState(mockData.sessions);
   const [view, setView] = useState('list'); // 'list' or 'dashboard'
   const [filters, setFilters] = useState({
     searchTerm: '',
@@ -24,24 +23,18 @@ function App() {
     }));
   };
 
-  console.log('Filtering sessions...');
-
-// Start timing
-const filterStartTime = performance.now();
-
-const filteredSessions = sessions.filter(session => {
-  const searchTermMatch = session.title
-    .toLowerCase()
-    .includes(filters.searchTerm.toLowerCase());
-  const speakerMatch = filters.speaker === 'all' || session.speaker === filters.speaker;
-  return searchTermMatch && speakerMatch;
-});
-
-// End timing and calculate duration
-const filterEndTime = performance.now();
-const filterDuration = filterEndTime - filterStartTime;
-console.log(`-> Session filtering took: ${filterDuration.toFixed(2)} ms`);
-
+const filteredSessions = useMemo(() => {
+  return sessions.filter((session) => {
+    const searchTermMatch = (session?.title || '')
+      .toLowerCase()
+      .includes((filters?.searchTerm || '').toLowerCase());
+    const speakerMatch =
+      !filters?.speaker ||
+      filters.speaker === 'all' ||
+      session.speaker === filters.speaker;
+    return searchTermMatch && speakerMatch;
+  });
+}, [sessions, filters]);
 
 useEffect(() => {
   if (filteredSessions.length > 0) {
